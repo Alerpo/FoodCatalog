@@ -3,21 +3,23 @@ package com.alerpo.foodcatalog.data.repository
 import com.alerpo.foodcatalog.data.api.FoodFactsApi
 import com.alerpo.foodcatalog.data.db.ProductDao
 import com.alerpo.foodcatalog.domain.model.Product
+import com.alerpo.foodcatalog.domain.model.toDomain
+import com.alerpo.foodcatalog.domain.model.toEntity
 import com.alerpo.foodcatalog.domain.repository.ProductRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import retrofit2.HttpException
 
 /**
  * Реализация ProductRepository (Data-слой).
  *
- * Полная реализация — в коммите №14.
- * Сейчас заглушка с пустыми методами, чтобы AppDependencies и Use Cases
- * компилировались до готовности Data-слоя.
+ * Объединяет два источника данных:
+ * - сеть (FoodFactsApi) — поиск, популярные, детали;
+ * - локальная БД (ProductDao) — избранное.
  *
- * В коммите №14 здесь появится:
- * - Маппинг DTO → Domain (через extension-функции из Mappers.kt)
- * - Маппинг Domain → Entity (для сохранения в БД)
- * - Маппинг Entity → Domain (для чтения из БД)
- * - Обработка ошибок сети (try/catch → IOException)
+ * Маппинг DTO → Domain и Domain → Entity выполняется через extension-функции
+ * из domain/model/Mappers.kt. Сетевые исключения (IOException, HttpException)
+ * пробрасываются наверх — ViewModel ловит их и показывает состояние Error.
  */
 class ProductRepositoryImpl(
     private val foodFactsApi: FoodFactsApi,
@@ -25,30 +27,38 @@ class ProductRepositoryImpl(
 ) : ProductRepository {
 
     override suspend fun searchProducts(query: String): List<Product> {
-        return emptyList() // TODO: реализовать в коммите №14
+        val response = foodFactsApi.searchProducts(searchTerms = query)
+        return response.products.orEmpty().map { it.toDomain() }
     }
 
     override suspend fun getPopularProducts(): List<Product> {
-        return emptyList() // TODO: реализовать в коммите №14
+        val response = foodFactsApi.getPopularProducts()
+        return response.products.orEmpty().map { it.toDomain() }
     }
 
     override suspend fun getProductDetails(code: String): Product? {
-        return null // TODO: реализовать в коммите №14
+        return try {
+            val response = foodFactsApi.getProductDetails(code)
+            response.product?.toDomain()
+        } catch (e: HttpException) {
+            // 404 — продукт не найден в базе OFF, это не сетевая ошибка
+            if (e.code() == 404) null else throw e
+        }
     }
 
-    override fun getFavoriteProducts(): Flow<List<Product>> {
-        return kotlinx.coroutines.flow.flowOf(emptyList()) // TODO: реализовать в коммите №14
-    }
+    override fun getFavoriteProducts(): Flow<List<Product>> =
+        productDao.getAllFavorites().map { entities ->
+            entities.map { it.toDomain() }
+        }
 
-    override suspend fun isFavorite(code: String): Boolean {
-        return false // TODO: реализовать в коммите №14
-    }
+    override suspend fun isFavorite(code: String): Boolean =
+        productDao.getProductByCode(code) != null
 
     override suspend fun addToFavorites(product: Product) {
-        // TODO: реализовать в коммите №14
+        productDao.insertFavorite(product.toEntity())
     }
 
     override suspend fun removeFromFavorites(code: String) {
-        // TODO: реализовать в коммите №14
+        productDao.deleteFavoriteByCode(code)
     }
 }
