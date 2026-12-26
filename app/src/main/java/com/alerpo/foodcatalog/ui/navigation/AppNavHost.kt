@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.alerpo.foodcatalog.ui.screens.catalog.CatalogScreen
 
 /**
  * Корневой навигационный граф приложения.
@@ -50,10 +51,11 @@ fun FoodCatalogApp() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Catalog.route) {
-                // TODO(коммит 21): CatalogScreen(onProductClick = { code ->
-                //     navController.navigate(Screen.Details.createRoute(code))
-                // })
-                PlaceholderScreen("Каталог")
+                CatalogScreen(
+                    onProductClick = { code ->
+                        navController.navigate(Screen.Details.createRoute(code))
+                    }
+                )
             }
 
             composable(Screen.Favorites.route) {
