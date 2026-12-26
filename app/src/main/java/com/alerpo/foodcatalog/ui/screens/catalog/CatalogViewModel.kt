@@ -106,7 +106,16 @@ class CatalogViewModel(
             if (refresh) {
                 _uiState.update { it.copy(isRefreshing = true, error = null) }
             } else {
-                _uiState.update { it.copy(isLoading = true, error = null) }
+                // Очищаем старый список: пока идёт новый поиск/загрузка —
+                // показываем спиннер; при ошибке products останется пустым
+                // и сработает ветка ErrorContent.
+                _uiState.update {
+                    it.copy(
+                        isLoading = true,
+                        error = null,
+                        products = emptyList()
+                    )
+                }
             }
 
             try {

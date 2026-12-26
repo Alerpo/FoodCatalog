@@ -108,7 +108,7 @@ fun CatalogScreen(
                 val products = state.products
 
                 when {
-                    state.isLoading && products.isEmpty() -> {
+                    state.isLoading -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
