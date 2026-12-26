@@ -19,6 +19,8 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import java.util.concurrent.TimeUnit
+import com.alerpo.foodcatalog.domain.usecase.GetFavoritesUseCase
+import com.alerpo.foodcatalog.domain.usecase.GetPopularProductsUseCase
 
 /**
  * Ручной контейнер зависимостей (DI).
@@ -138,6 +140,14 @@ class AppDependencies(private val context: Context) {
 
     val getYesNoAnswerUseCase: GetYesNoAnswerUseCase by lazy {
         GetYesNoAnswerUseCase(yesNoApi)
+    }
+
+    val getPopularProductsUseCase: GetPopularProductsUseCase by lazy {
+        GetPopularProductsUseCase(productRepository)
+    }
+
+    val getFavoritesUseCase: GetFavoritesUseCase by lazy {
+        GetFavoritesUseCase(productRepository)
     }
 
     companion object {
