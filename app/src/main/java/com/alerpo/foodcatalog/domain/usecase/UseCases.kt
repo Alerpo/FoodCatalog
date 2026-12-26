@@ -7,71 +7,52 @@ import com.alerpo.foodcatalog.domain.repository.ProductRepository
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Получить список продуктов по поисковому запросу.
+ * Use Cases (Domain-слой).
  *
- * Заглушка — полная реализация в коммите №15.
+ * Каждый класс — одна бизнес-операция. Use Cases не знают о Retrofit, Room
+ * и Compose: они работают только с ProductRepository (интерфейс) и YesNoApi.
+ *
+ * Возвращают доменные модели (Product) или Flow<List<Product>>, чтобы
+ * Presentation-слой не зависел от DTO/Entity.
  */
+
+/** Поиск продуктов по названию через Search API v1. */
 class GetProductsUseCase(private val repository: ProductRepository) {
-    suspend operator fun invoke(query: String): List<Product> {
-        return repository.searchProducts(query)
-    }
+    suspend operator fun invoke(query: String): List<Product> =
+        repository.searchProducts(query)
 }
 
-/**
- * Получить популярные продукты для начальной загрузки каталога.
- *
- * Заглушка — полная реализация в коммите №15.
- */
+/** Популярные продукты для начальной загрузки каталога. */
 class GetPopularProductsUseCase(private val repository: ProductRepository) {
-    suspend operator fun invoke(): List<Product> {
-        return repository.getPopularProducts()
-    }
+    suspend operator fun invoke(): List<Product> =
+        repository.getPopularProducts()
 }
 
-/**
- * Получить детали продукта по штрихкоду.
- *
- * Заглушка — полная реализация в коммите №16.
- */
+/** Полные детали продукта по штрихкоду (null — если не найден). */
 class GetProductDetailsUseCase(private val repository: ProductRepository) {
-    suspend operator fun invoke(code: String): Product? {
-        return repository.getProductDetails(code)
-    }
+    suspend operator fun invoke(code: String): Product? =
+        repository.getProductDetails(code)
 }
 
-/**
- * Получить все избранные продукты как реактивный поток.
- *
- * Заглушка — полная реализация в коммите №17.
- */
+/** Реактивный поток избранного из Room. */
 class GetFavoritesUseCase(private val repository: ProductRepository) {
-    operator fun invoke(): Flow<List<Product>> {
-        return repository.getFavoriteProducts()
-    }
+    operator fun invoke(): Flow<List<Product>> =
+        repository.getFavoriteProducts()
 }
 
 /**
- * Переключить статус "в избранном" (добавить/удалить).
+ * Переключить «в избранном».
  *
- * Заглушка — полная реализация в коммите №17.
+ * @param isFavorite ТЕКУЩЕЕ состояние: если true — удаляем, если false — добавляем.
  */
 class ToggleFavoriteUseCase(private val repository: ProductRepository) {
     suspend operator fun invoke(product: Product, isFavorite: Boolean) {
-        if (isFavorite) {
-            repository.removeFromFavorites(product.code)
-        } else {
-            repository.addToFavorites(product)
-        }
+        if (isFavorite) repository.removeFromFavorites(product.code)
+        else repository.addToFavorites(product)
     }
 }
 
-/**
- * Получить случайный ответ "да/нет/может быть" с GIF.
- *
- * Заглушка — полная реализация в коммите №18.
- */
+/** Случайный ответ «да/нет/может быть» с GIF (yesno.wtf). */
 class GetYesNoAnswerUseCase(private val api: YesNoApi) {
-    suspend operator fun invoke(): YesNoResponse? {
-        return api.getAnswer()
-    }
+    suspend operator fun invoke(): YesNoResponse? = api.getAnswer()
 }
