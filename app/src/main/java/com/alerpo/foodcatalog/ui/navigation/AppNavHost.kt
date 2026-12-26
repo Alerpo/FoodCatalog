@@ -18,6 +18,7 @@ import androidx.navigation.navArgument
 import com.alerpo.foodcatalog.ui.screens.catalog.CatalogScreen
 import com.alerpo.foodcatalog.ui.screens.details.DetailsScreen
 import com.alerpo.foodcatalog.ui.screens.favorites.FavoritesScreen
+import com.alerpo.foodcatalog.ui.screens.yesno.YesNoScreen
 
 /**
  * Корневой навигационный граф приложения.
@@ -69,8 +70,7 @@ fun FoodCatalogApp() {
             }
 
             composable(Screen.YesNo.route) {
-                // TODO(коммит 25): YesNoScreen()
-                PlaceholderScreen("Да или Нет?")
+                YesNoScreen()
             }
 
             composable(
