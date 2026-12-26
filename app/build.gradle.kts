@@ -75,4 +75,13 @@ dependencies {
 
     // Coil
     implementation(libs.coil.compose)
+
+    // Lifecycle Compose (collectAsStateWithLifecycle)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+
+    // Иконки Material (Home, Favorite, Star, ArrowBack, Delete, FavoriteBorder)
+    implementation(libs.androidx.compose.material.icons.core)
+
+    // GIF-декодер для Coil (экран «Да или Нет?»)
+    implementation(libs.coil.gif)
 }
