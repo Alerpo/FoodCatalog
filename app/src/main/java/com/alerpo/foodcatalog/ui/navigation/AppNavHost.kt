@@ -17,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.alerpo.foodcatalog.ui.screens.catalog.CatalogScreen
 import com.alerpo.foodcatalog.ui.screens.details.DetailsScreen
+import com.alerpo.foodcatalog.ui.screens.favorites.FavoritesScreen
 
 /**
  * Корневой навигационный граф приложения.
@@ -60,10 +61,11 @@ fun FoodCatalogApp() {
             }
 
             composable(Screen.Favorites.route) {
-                // TODO(коммит 24): FavoritesScreen(onProductClick = { code ->
-                //     navController.navigate(Screen.Details.createRoute(code))
-                // })
-                PlaceholderScreen("Избранное")
+                FavoritesScreen(
+                    onProductClick = { code ->
+                        navController.navigate(Screen.Details.createRoute(code))
+                    }
+                )
             }
 
             composable(Screen.YesNo.route) {
