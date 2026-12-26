@@ -13,8 +13,6 @@ import androidx.room.PrimaryKey
  * Поле isFavorite убрано: оно избыточно, т.к. таблица содержит
  * только избранные продукты.
  *
- * Поле translatedIngredients убрано: функционал перевода ингредиентов
- * исключён из ТЗ для упрощения реализации.
  */
 @Entity(tableName = "favorite_products")
 data class ProductEntity(
