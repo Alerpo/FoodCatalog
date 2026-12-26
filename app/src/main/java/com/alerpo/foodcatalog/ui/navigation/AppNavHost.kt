@@ -16,6 +16,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.alerpo.foodcatalog.ui.screens.catalog.CatalogScreen
+import com.alerpo.foodcatalog.ui.screens.details.DetailsScreen
 
 /**
  * Корневой навигационный граф приложения.
@@ -75,8 +76,10 @@ fun FoodCatalogApp() {
                 arguments = listOf(navArgument("code") { type = NavType.StringType })
             ) { entry ->
                 val code = entry.arguments?.getString("code").orEmpty()
-                // TODO(коммит 23): DetailsScreen(code = code, onBack = { navController.popBackStack() })
-                PlaceholderScreen("Детали: $code")
+                DetailsScreen(
+                    code = code,
+                    onBack = { navController.popBackStack() }
+                )
             }
         }
     }

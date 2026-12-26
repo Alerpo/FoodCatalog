@@ -17,16 +17,9 @@ import androidx.room.RoomDatabase
  */
 @Database(
     entities = [ProductEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
-
-    /**
-     * Получить DAO для работы с таблицой favorite_products.
-     *
-     * Room генерирует реализацию ProductDao (ProductDao_Impl) автоматически.
-     * Метод абстрактный — реализация создаётся во время компиляции.
-     */
     abstract fun productDao(): ProductDao
 }

@@ -21,6 +21,8 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 import java.util.concurrent.TimeUnit
 import com.alerpo.foodcatalog.domain.usecase.GetFavoritesUseCase
 import com.alerpo.foodcatalog.domain.usecase.GetPopularProductsUseCase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * Ручной контейнер зависимостей (DI).
@@ -108,7 +110,9 @@ class AppDependencies(private val context: Context) {
             context,
             AppDatabase::class.java,
             DATABASE_NAME
-        ).build()
+        )
+            .addMigrations(MIGRATION_1_2)
+            .build()
     }
 
     val productDao: ProductDao by lazy {
@@ -155,5 +159,20 @@ class AppDependencies(private val context: Context) {
         const val BASE_URL_YES_NO = "https://yesno.wtf/"
         const val DATABASE_NAME = "food_catalog.db"
         const val USER_AGENT = "FoodCatalog/0.1 (Android; alerpo000@gmail.com)"
+
+        /**
+         * Миграция схемы 1 → 2: добавлены нутриенты в favorite_products,
+         * чтобы детали избранного открывались офлайн полностью.
+         * Существующие строки получат NULL — в UI это «—».
+         */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE favorite_products ADD COLUMN proteins REAL")
+                db.execSQL("ALTER TABLE favorite_products ADD COLUMN fat REAL")
+                db.execSQL("ALTER TABLE favorite_products ADD COLUMN carbohydrates REAL")
+                db.execSQL("ALTER TABLE favorite_products ADD COLUMN sugars REAL")
+                db.execSQL("ALTER TABLE favorite_products ADD COLUMN salt REAL")
+            }
+        }
     }
 }

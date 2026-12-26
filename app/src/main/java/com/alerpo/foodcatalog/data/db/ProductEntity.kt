@@ -8,11 +8,10 @@ import androidx.room.PrimaryKey
  *
  * Таблица favorite_products хранит только продукты, добавленные
  * пользователем в избранное. Сам факт наличия записи = "в избранном".
- * При удалении запись просто удаляется (DELETE), без soft-delete.
  *
- * Поле isFavorite убрано: оно избыточно, т.к. таблица содержит
- * только избранные продукты.
- *
+ * Нутриенты сохраняются, чтобы экран деталей можно было открыть офлайн
+ * из избранного (сценарий 4 ТЗ). Если продукт добавлен до появления
+ * этих полей (миграция 1→2), они будут null — в UI отобразится «—».
  */
 @Entity(tableName = "favorite_products")
 data class ProductEntity(
@@ -23,5 +22,10 @@ data class ProductEntity(
     val imageUrl: String?,
     val nutriscoreGrade: String?,
     val ingredientsText: String?,
-    val calories: Double?
+    val calories: Double?,
+    val proteins: Double?,
+    val fat: Double?,
+    val carbohydrates: Double?,
+    val sugars: Double?,
+    val salt: Double?
 )

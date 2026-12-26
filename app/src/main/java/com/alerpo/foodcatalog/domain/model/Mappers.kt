@@ -71,7 +71,12 @@ fun Product.toEntity(): ProductEntity = ProductEntity(
     imageUrl = imageUrl,
     nutriscoreGrade = nutriscoreGrade,
     ingredientsText = ingredientsText,
-    calories = calories
+    calories = calories,
+    proteins = proteins,
+    fat = fat,
+    carbohydrates = carbohydrates,
+    sugars = sugars,
+    salt = salt
 )
 
 // ==================== Entity → Domain ====================
@@ -87,9 +92,9 @@ fun ProductEntity.toDomain(): Product = Product(
     nutriscoreGrade = nutriscoreGrade,
     ingredientsText = ingredientsText,
     calories = calories,
-    proteins = null,
-    fat = null,
-    carbohydrates = null,
-    sugars = null,
-    salt = null
+    proteins = proteins,
+    fat = fat,
+    carbohydrates = carbohydrates,
+    sugars = sugars,
+    salt = salt
 )

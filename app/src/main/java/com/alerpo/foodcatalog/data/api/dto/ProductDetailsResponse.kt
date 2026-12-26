@@ -4,7 +4,7 @@ import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
 /**
- * Ответ эндпоинта api/v2/product/{code} (Search API v2, детали).
+ * Ответ эндпоинта api/v2/product/{code}.
  *
  * Обёртка: { "status": 1, "status_verbose": "...", "product": { ... } }
  */
@@ -21,7 +21,12 @@ data class ProductDetailsResponse(
  * nutrition_grades — буква Nutri-Score ("a".."e").
  * ingredients_text — текст ингредиентов (может быть на любом языке).
  * nutriments — карта значений на 100 г. Ключи snake_case с дефисами,
- * поэтому храним как Map, а не как поля data class.
+ * поэтому храним как Map.
+ *
+ * ВАЖНО: значения в nutriments могут быть не только числами, но и строками
+ * (например, "" или "8.5") — OFF не гарантирует тип. Поэтому тип Map —
+ * Map<String, Any?>, а не Map<String, Double?>. Иначе Moshi падает
+ * с JsonDataException на первом же продукте с "пустым" нутриентом.
  */
 @JsonClass(generateAdapter = true)
 data class ProductDetailsDto(
@@ -31,13 +36,25 @@ data class ProductDetailsDto(
     @Json(name = "image_front_url") val imageFrontUrl: String?,
     @Json(name = "nutrition_grades") val nutritionGrades: String?,
     @Json(name = "ingredients_text") val ingredientsText: String?,
-    @Json(name = "nutriments") val nutriments: Map<String, Double?>?
+    @Json(name = "nutriments") val nutriments: Map<String, Any?>?
 ) {
     /**
      * Безопасный доступ к значению нутриента на 100 г.
-     * Возвращает null, если ключ отсутствует или значение null.
+     *
+     * Moshi парсит JSON-числа как Double, строки — как String,
+     * null — как null. Приводим к Double:
+     * - Number (обычно Double) → toDouble();
+     * - String → toDoubleOrNull() (вернёт null, если строка не число);
+     * - всё остальное (объект, массив, boolean) → null.
      */
-    fun nutrient(key: String): Double? = nutriments?.get(key)
+    fun nutrient(key: String): Double? {
+        val value = nutriments?.get(key) ?: return null
+        return when (value) {
+            is Number -> value.toDouble()
+            is String -> value.toDoubleOrNull()
+            else -> null
+        }
+    }
 
     companion object {
         // Ключи nutriments, которые реально используем в UI
